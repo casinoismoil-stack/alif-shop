@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALIF VAPE — Katalog</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; }
+    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); padding:16px; }
+    h1 { margin:0 0 6px; font-size:22px; }
+    .sub { color:var(--muted); font-size:13px; margin:0 0 14px; }
+    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .card { background:var(--card); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+    .card img { width:100%; height:130px; object-fit:cover; background:#0b1220; }
+    .body { padding:10px; display:flex; flex-direction:column; gap:6px; flex:1; }
+    .title { font-weight:600; font-size:14px; }
+    .meta { color:var(--muted); font-size:12px; }
+    .price { font-weight:700; font-size:14px; margin-top:auto; }
+    button { border:0; border-radius:10px; padding:9px; background:var(--accent); color:#06121f; font-weight:700; cursor:pointer; }
+    .bar { position:sticky; bottom:10px; margin-top:16px; background:#111827; border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  </style>
+</head>
+<body>
+  <h1>ALIF STORE</h1>
+  <p class="sub">18+ · Pod-sistemalar, suyuqliklar va aksessuarlar</p>
+  <div class="grid" id="catalog"></div>
+
+  <div class="bar">
+    <div id="summary">Savat: 0 ta (0 UZS)</div>
+    <button onclick="sendOrder()">Buyurtma berish</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    tg?.expand();
+
+    const ADMIN_USERNAME = "alief701";
+
+    // Mahsulotlaringizni shu yerda o'zgartiring:
+    const PRODUCTS = [
+      {
+        id: 1,
+        title: "Pod-sistema Xros Series",
+        variant: "Qora · 1000 mAh",
+        price: 320000,
+        img: "https://via.placeholder.com/400x300?text=POD+SYSTEM"
+      },
+      {
+        id: 2,
+        title: "Suyuqlik (Salt) 30 ml",
+        variant: "Yalpiz / Meva · 20 mg",
+        price: 110000,
+        img: "https://via.placeholder.com/400x300?text=LIQUID+30ML"
+      },
+      {
+        id: 3,
+        title: "Smenniy kartridj (1 dona)",
+        variant: "0.6 Ω / 0.8 Ω",
+        price: 45000,
+        img: "https://via.placeholder.com/400x300?text=CARTRIDGE"
+      },
+      {
+        id: 4,
+        title: "Bir martalik qurilma",
+        variant: "12000 puff · Muzli rezavor",
+        price: 180000,
+        img: "https://via.placeholder.com/400x300?text=DISPOSABLE"
+      }
+    ];
+
+    const cart = {};
+
+    function formatPrice(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " UZS";
+    }
+
+    function render() {
+      const el = document.getElementById("catalog");
+      el.innerHTML = PRODUCTS.map(p => `
+        <div class="card">
+          <img src="${p.img}" alt="${p.title}" />
+          <div class="body">
+            <div class="title">${p.title}</div>
+            <div class="meta">${p.variant}</div>
+            <div class="price">${formatPrice(p.price)}</div>
+            <button onclick="add(${p.id})">Savatga qo‘shish</button>
+          </div>
+        </div>
+      `).join("");
+      updateBar();
+    }
+
+    function add(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateBar();
+    }
+
+    function updateBar() {
+      let count = 0, total = 0;
+      for (const p of PRODUCTS) {
+        const q = cart[p.id] || 0;
+        count += q;
+        total += q * p.price;
+      }
+      document.getElementById("summary").textContent = `Savat: ${count} ta (${formatPrice(total)})`;
+    }
+
+    function sendOrder() {
+      const lines = [];
+      let total = 0;
+      for (const p of PRODUCTS) {
+        const q = cart[p.id] || 0;
+        if (q > 0) {
+          lines.push(`• ${p.title} (${p.variant}) x${q} — ${formatPrice(p.price * q)}`);
+          total += p.price * q;
+        }
+      }
+      if (!lines.length) {
+        alert("Avval savatga mahsulot qo‘shing.");
+        return;
+      }
+      const text = encodeURIComponent(
+        `Yangi buyurtma (ALIF STORE):\n${lines.join("\n")}\nJami: ${formatPrice(total)}`
+      );
+      window.open(`https://t.me/${ADMIN_USERNAME}?text=${text}`, "_blank");
+    }
+
+    render();
+  </script>
+</body>
+</html>
